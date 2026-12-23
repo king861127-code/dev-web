@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProfileIQ | LinkedIn Profile Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #101828;
+    --muted: #545f73;
+    --line: #e2e8f0;
+    --blue: #4169e1;
+    --violet: #8b5cf6;
+    --soft: #f5f7fb;
+    --green: #16a34a;
+    --amber: #f59e0b;
+    --white: #ffffff;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    background: var(--white);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  img, svg { max-width: 100%; display: block; }
+  .container { width: 100%; max-width: 1152px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 80px 0; position: relative; overflow: hidden; }
+  .section-soft { background: var(--soft); }
+  .eyebrow {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--blue); margin-bottom: 12px;
+  }
+  .h2 { font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -0.5px; }
+  .lead { font-size: 17px; color: var(--muted); max-width: 640px; }
+  .center { text-align: center; }
+  .center .lead { margin: 12px auto 0; }
+  .grad-text {
+    background: linear-gradient(90deg, var(--blue), var(--violet));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 24px; border-radius: 12px; font-weight: 700; font-size: 15px;
+    border: 1px solid transparent; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s;
+    font-family: inherit;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary {
+    background: var(--blue); color: var(--white);
+    box-shadow: 0 6px 16px rgba(65,105,225,.25);
+  }
+  .btn-primary:hover { background: #3558c9; }
+  .btn-outline { background: var(--white); color: var(--ink); border-color: var(--line); }
+  .btn-outline:hover { background: var(--soft); }
+  .btn-light { background: var(--white); color: var(--ink); }
+
+  /* Navigation */
+  header.nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,.95); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { height: 80px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; letter-spacing: -0.2px; }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 12px; background: var(--ink);
+    display: flex; align-items: center; justify-content: center; color: #fff;
+    box-shadow: 0 1px 1px rgba(0,0,0,.05);
+  }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { font-weight: 600; font-size: 14px; color: var(--muted); }
+  .nav-links a.active { color: var(--ink); }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-actions { display: flex; gap: 12px; align-items: center; }
+  .nav-actions .login { font-weight: 600; font-size: 14px; padding: 8px 12px; }
+  .nav-actions .btn { padding: 10px 18px; font-size: 14px; }
+  .menu-toggle { display: none; background: none; border: none; font-size: 26px; cursor: pointer; color: var(--ink); }
+
+  /* Hero */
+  .hero { padding: 72px 0 80px; background: linear-gradient(180deg, #f5f8ff 0%, #ffffff 100%); }
+  .blob {
+    position: absolute; border-radius: 50%; filter: blur(60px); opacity: .45; pointer-events: none; z-index: 0;
+  }
+  .blob-1 { width: 420px; height: 420px; background: #c7d2fe; top: -120px; left: -120px; }
+  .blob-2 { width: 380px; height: 380px; background: #ddd6fe; bottom: -120px; right: -80px; }
+  .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+    background: #eef2ff; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+    border: 1px solid #dbe4ff;
+  }
+  .hero h1 { font-size: 56px; font-weight: 800; line-height: 1.08; letter-spacing: -1.2px; margin: 20px 0 20px; }
+  .hero p.sub { font-size: 17px; color: var(--muted); max-width: 520px; }
+  .hero-ctas { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+  .hero-note { margin-top: 20px; font-size: 13px; color: var(--muted); }
+
+  /* Score preview card */
+  .preview-wrap { position: relative; }
+  .preview-card {
+    background: rgba(255,255,255,.85); backdrop-filter: blur(12px);
+    border: 1px solid var(--line); border-radius: 24px; padding: 24px;
+    box-shadow: 0 30px 60px -20px rgba(16,24,40,.2);
+  }
+  .preview-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--violet));
+    color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0;
+  }
+  .preview-top .name { font-weight: 700; font-size: 14px; }
+  .preview-top .role { font-size: 12px; color: var(--muted); }
+  .preview-top .tag { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--blue); }
+  .score-row { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; }
+  .ring { position: relative; width: 150px; height: 150px; }
+  .ring-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ring-center .num { font-size: 40px; font-weight: 800; line-height: 1; }
+  .ring-center .of { font-size: 12px; color: var(--muted); }
+  .ring-center .label { margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--blue); }
+  .mini-stats { display: grid; gap: 10px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .progress { height: 8px; border-radius: 99px; background: #e8edf7; overflow: hidden; }
+  .progress span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--blue), var(--violet)); }
+  .mini-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .mini { border-radius: 12px; padding: 12px; font-size: 12px; border: 1px solid var(--line); background: var(--white); }
+  .mini strong { display: block; font-size: 15px; margin-bottom: 2px; }
+  .mini.green { background: #ecfdf3; border-color: #bbf7d0; }
+  .mini.amber { background: #fffbeb; border-color: #fde68a; }
+  .mini.blue { background: #eff4ff; border-color: #c7d7fe; }
+  .float-card {
+    position: absolute; background: var(--white); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; box-shadow: 0 12px 30px -10px rgba(16,24,40,.2); font-size: 12px;
+  }
+  .float-card b { display: block; font-size: 14px; }
+  .float-a { top: -18px; right: -14px; }
+  .float-b { bottom: -22px; left: -18px; }
+
+  /* Stats strip */
+  .stats { background: var(--white); border-bottom: 1px solid var(--line); padding: 36px 0; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .stat { display: flex; gap: 14px; align-items: center; }
+  .stat-ico {
+    width: 40px; height: 40px; border-radius: 12px; background: #eef2ff; color: var(--blue);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .stat b { display: block; font-size: 22px; font-weight: 800; line-height: 1.1; }
+  .stat span { font-size: 12px; color: var(--muted); }
+
+  /* Cards */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .card {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  .icon-box {
+    width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px;
+  }
+  .ic-blue { background: #eef2ff; color: var(--blue); }
+  .ic-amber { background: #fff7e6; color: var(--amber); }
+  .ic-green { background: #e8f9ef; color: var(--green); }
+  .ic-violet { background: #f3edff; color: var(--violet); }
+  .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .card p { font-size: 14px; color: var(--muted); }
+  .feature-card .icon-box { margin-bottom: 16px; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+  .step { position: relative; }
+  .step .card { height: 100%; }
+  .step-num { position: absolute; top: 24px; right: 24px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .step-badge {
+    width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; color: #fff;
+  }
+  .sb-blue { background: var(--blue); }
+  .sb-ink { background: var(--ink); }
+  .sb-green { background: var(--green); }
+
+  /* Scoring */
+  .scoring-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 28px; margin-top: 56px; align-items: start; }
+  .score-summary { text-align: center; }
+  .score-summary .ring { margin: 8px auto 16px; width: 180px; height: 180px; }
+  .score-summary .ring-center .num { font-size: 48px; }
+  .pill-green {
+    display: inline-block; background: #e8f9ef; color: var(--green); font-weight: 700; font-size: 12px;
+    padding: 6px 14px; border-radius: 999px; margin-top: 10px;
+  }
+  .score-summary p { font-size: 13px; color: var(--muted); margin-top: 14px; }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cat {
+    background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+  }
+  .cat-top { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .cat-top span { color: var(--muted); font-weight: 600; }
+  .bar { height: 8px; border-radius: 99px; background: #eef2f7; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 99px; }
+
+  /* Sample report */
+  .report-wrap { margin-top: 56px; }
+  .browser {
+    background: var(--white); border-radius: 18px; border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -24px rgba(16,24,40,.25); overflow: hidden;
+  }
+  .browser-bar {
+    display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid var(--line);
+    font-size: 12px; color: var(--muted);
+  }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .browser-bar .title { margin-left: 8px; font-weight: 600; color: var(--ink); }
+  .browser-bar .badge { margin-left: auto; background: var(--blue); color: #fff; padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 11px; }
+  .dash { padding: 24px; display: grid; grid-template-columns: 5fr 7fr; gap: 20px; background: var(--soft); }
+  .dash-panel { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .dash-panel h4 { font-size: 13px; font-weight: 700; margin-bottom: 12px; color: var(--ink); }
+  .big-score { font-size: 44px; font-weight: 800; line-height: 1; }
+  .big-score small { font-size: 16px; color: var(--muted); font-weight: 600; }
+  .chip { display: inline-block; background: #e8f9ef; color: var(--green); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-top: 8px; }
+  .list-item { display: flex; gap: 8px; font-size: 13px; color: var(--muted); margin: 6px 0; }
+  .list-item .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .dot-green { background: var(--green); }
+  .dot-amber { background: var(--amber); }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 170px; padding-top: 10px; border-bottom: 1px solid var(--line); }
+  .bars .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bars .col i { display: block; width: 100%; max-width: 26px; border-radius: 6px 6px 0 0; background: var(--blue); }
+  .bars .col:nth-child(3n+2) i { background: var(--violet); }
+  .bars .col:nth-child(4n) i { background: var(--green); }
+  .bars .col:nth-child(5n) i { background: var(--amber); }
+  .bars .col span { font-size: 10px; color: var(--muted); margin-top: 6px; }
+  .recs { margin-top: 16px; display: grid; gap: 10px; }
+  .rec { background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 12px; color: var(--muted); }
+  .rec b { color: var(--ink); display: block; font-size: 13px; margin-bottom: 2px; }
+
+  /* Benefits */
+  .benefit {
+    background: linear-gradient(180deg, #fff, #fafbff); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px;
+  }
+  .benefit h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+  .benefit p { font-size: 14px; color: var(--muted); }
+
+  /* FAQ */
+  .faq { max-width: 760px; margin: 48px auto 0; display: grid; gap: 12px; }
+  details {
+    background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px;
+  }
+  details summary {
+    list-style: none; cursor: pointer; font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; font-size: 20px; color: var(--muted); }
+  details[open] summary::after { content: "−"; }
+  details p { margin-top: 12px; font-size: 14px; color: var(--muted); }
+
+  /* Lead form (inside Final CTA / hero area) */
+  .lead-form {
+    max-width: 520px; margin: 0 auto; background: var(--white); border: 1px solid var(--line);
+    border-radius: 20px; padding: 28px; box-shadow: 0 20px 40px -20px rgba(16,24,40,.2); text-align: left;
+  }
+  .lead-form h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .lead-form > p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .field input {
+    width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px;
+    font-family: inherit; color: var(--ink); background: var(--white);
+  }
+  .field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(65,105,225,.15); }
+  .lead-form .btn { width: 100%; margin-top: 6px; }
+  .lead-form .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+  .form-msg { margin-top: 14px; font-size: 14px; display: none; border-radius: 12px; padding: 12px 14px; }
+  .form-msg.ok { display: block; background: #ecfdf3; color: #067647; border: 1px solid #bbf7d0; }
+  .form-msg.err { display: block; background: #fef3f2; color: #b42318; border: 1px solid #fecdca; }
+  .form-msg a { color: inherit; font-weight: 700; text-decoration: underline; }
+  .fine { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; }
+
+  /* Final CTA */
+  .cta-dark {
+    background: linear-gradient(135deg, #101828 0%, #1e2a52 60%, #3b2a7a 100%); color: #fff; padding: 96px 0; text-align: center;
+  }
+  .cta-dark .h2 { color: #fff; }
+  .cta-dark .lead { color: #c9d3ea; }
+  .cta-dark .blob-1 { background: #4169e1; opacity: .35; }
+  .cta-dark .blob-2 { background: #8b5cf6; opacity: .35; }
+  .cta-dark .container { position: relative; z-index: 1; }
+  .cta-row { display: flex; justify-content: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .cta-score {
+    margin: 40px auto 0; display: inline-flex; align-items: center; gap: 16px; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15); border-radius: 18px; padding: 16px 22px; text-align: left;
+  }
+  .cta-score .ring { width: 72px; height: 72px; }
+  .cta-score .ring-center .num { font-size: 20px; color: #fff; }
+  .cta-score .ring-center .of { color: #c9d3ea; font-size: 10px; }
+  .cta-score b { display: block; font-size: 15px; }
+  .cta-score span { font-size: 13px; color: #c9d3ea; }
+
+  /* Footer */
+  footer { background: #0b1220; color: #c9d3ea; padding: 64px 0 28px; }
+  .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
+  footer .logo { color: #fff; }
+  footer .logo-mark { background: #1e293b; }
+  footer .about { font-size: 14px; color: #9aa6bf; margin-top: 14px; max-width: 340px; }
+  footer h5 { font-size: 13px; color: #fff; font-weight: 700; margin-bottom: 14px; text-transform: uppercase; letter-spacing: .6px; }
+  footer ul { list-style: none; display: grid; gap: 10px; }
+  footer ul a { font-size: 14px; color: #9aa6bf; }
+  footer ul a:hover { color: #fff; }
+  .foot-bottom {
+    margin-top: 48px; padding-top: 22px; border-top: 1px solid #1e293b; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #7a869e;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 46px; }
+    .dash { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .scoring-grid { grid-template-columns: 1fr; }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .menu-toggle { display: block; }
+    .nav-actions .login { display: none; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .h2 { font-size: 32px; }
+    section { padding: 64px 0; }
+  }
+  @media (max-width: 600px) {
+    .container { padding: 0 18px; }
+    .hero { padding: 48px 0 56px; }
+    .hero h1 { font-size: 36px; }
+    .grid-3, .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    .score-row { grid-template-columns: 1fr; justify-items: center; }
+    .mini-cards { grid-template-columns: 1fr; }
+    .cat-grid { grid-template-columns: 1fr; }
+    .float-card { display: none; }
+    .foot-grid { grid-template-columns: 1fr; }
+    .nav-actions .btn { padding: 9px 14px; font-size: 13px; }
+    .bars { height: 140px; gap: 6px; }
+    .cta-dark { padding: 72px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 3. Navigation Bar -->
+<header class="nav">
+  <div class="container nav-inner">
+    <a href="#top" class="logo">
+      <span class="logo-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </span>
+      ProfileIQ
+    </a>
+    <nav class="nav-links">
+      <a href="#top" class="active">Home</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#sample-report">Sample Report</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="#" class="login">Login</a>
+      <a href="#lead-form" class="btn btn-primary">Get Started</a>
+      <button class="menu-toggle" aria-label="Open menu" onclick="document.querySelector('.nav-links').style.display = document.querySelector('.nav-links').style.display === 'flex' ? 'none' : 'flex';">&#9776;</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 4. Hero Section -->
+  <section class="hero">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="container hero-grid">
+      <div class="hero-left">
+        <span class="pill">AI-Powered LinkedIn Profile Analyzer</span>
+        <h1>Is Your LinkedIn Profile Making the <span class="grad-text">Right Impression</span>?</h1>
+        <p class="sub">Discover how strong your LinkedIn profile really is. Get a detailed profile score, identify missing elements, and receive actionable recommendations to build a stronger professional presence.</p>
+        <div class="hero-ctas">
+          <a href="https://payments.cashfree.com/forms/getaudit" target="_blank" rel="noopener" class="btn btn-primary">Analyze My Profile &rarr;</a>
+          <a href="#sample-report" class="btn btn-outline">Explore Sample Report</a>
+        </div>
+        <p class="hero-note">No complicated setup. Get actionable insights in minutes.</p>
+      </div>
+
+      <div class="hero-right preview-wrap">
+        <div class="preview-card">
+          <div class="preview-top">
+            <div class="avatar">AJ</div>
+            <div>
+              <div class="name">Alex Johnson</div>
+              <div class="role">Computer Science Student | Python Developer</div>
+            </div>
+            <div class="tag">Sample Analysis</div>
+          </div>
+
+          <div class="score-row">
+            <div class="ring">
+              <svg viewBox="0 0 150 150" width="150" height="150">
+                <circle cx="75" cy="75" r="62" fill="none" stroke="#e8edf7" stroke-width="12"/>
+                <circle cx="75" cy="75" r="62" fill="none" stroke="url(#g1)" stroke-width="12" stroke-linecap="round" stroke-dasharray="389.56" stroke-dashoffset="70" transform="rotate(-90 75 75)"/>
+                <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4169e1"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+              </svg>
+              <div class="ring-center">
+                <div class="num">82</div>
+                <div class="of">/100</div>
+                <div class="label">Very Good</div>
+              </div>
+            </div>
+            <div class="mini-stats">
+              <div>
+                <div class="progress-label"><span>Profile Strength</span><b>82%</b></div>
+                <div class="progress"><span style="width:82%"></span></div>
+              </div>
+              <div style="font-size:12px;color:var(--muted);">Strong project portfolio and headline. Completing your About section and Certifications can push your score above 92.</div>
+            </div>
+          </div>
+
+          <div class="mini-cards">
+            <div class="mini"><strong>82%</strong>Profile Strength</div>
+            <div class="mini amber"><strong>3 Improvements</strong>Missing Sections</div>
+            <div class="mini green"><strong>Good</strong>Profile Visibility</div>
+          </div>
+        </div>
+
+        <div class="float-card float-a"><b>92+</b>Potential score</div>
+        <div class="float-card float-b"><b>Detailed Feedback</b>Actionable improvements</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick stats strip -->
+  <div class="stats">
+    <div class="container stats-grid">
+      <div class="stat"><div class="stat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><div><b>10</b><span>Profile Categories</span></div></div>
+      <div class="stat"><div class="stat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg></div><div><b>100</b><span>Maximum Score</span></div></div>
+      <div class="stat"><div class="stat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H5.2L4 17.2z"/><path d="M8 9h8M8 12h5"/></svg></div><div><b>Detailed</b><span>Feedback</span></div></div>
+      <div class="stat"><div class="stat-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><div><b>Actionable</b><span>Improvements</span></div></div>
+    </div>
+  </div>
+
+  <!-- 6. Features Section -->
+  <section id="features" class="section-soft">
+    <div class="container center">
+      <h2 class="h2">Everything You Need to<br />Build a Stronger Profile</h2>
+      <p class="lead">Understand what's working, discover what's missing, and improve every important section of your LinkedIn profile.</p>
+
+      <div class="grid-3 steps-features" style="margin-top:56px;text-align:left;">
+        <article class="card feature-card">
+          <div class="icon-box ic-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+          <h3>Profile Score</h3>
+          <p>Get a clear overall score out of 100 to understand your LinkedIn profile strength.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="icon-box ic-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></div>
+          <h3>Detailed Analysis</h3>
+          <p>Evaluate individual profile sections and understand where you are performing well.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="icon-box ic-amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M11 8v4M11 15h.01"/><path d="M21 21l-5-5"/></svg></div>
+          <h3>Weakness Detection</h3>
+          <p>Identify missing information, incomplete sections, and areas that need attention.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="icon-box ic-amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg></div>
+          <h3>Improvement Suggestions</h3>
+          <p>Receive practical suggestions to improve your headline, summary, projects, and experience.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="icon-box ic-violet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg></div>
+          <h3>Category Breakdown</h3>
+          <p>View your performance through individual scores and visual progress indicators.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="icon-box ic-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div>
+          <h3>Downloadable Report</h3>
+          <p>Access a structured profile evaluation report for future reference.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. How It Works Section -->
+  <section id="how-it-works">
+    <div class="container center">
+      <h2 class="h2">Three Simple Steps to a<br />Better LinkedIn Profile</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="card">
+            <span class="step-num">01</span>
+            <div class="step-badge sb-blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></svg></div>
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:8px;text-align:left;">Submit Your Profile</h3>
+            <p style="text-align:left;">Enter your LinkedIn profile URL, upload screenshots, or manually provide your profile information.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="card">
+            <span class="step-num">02</span>
+            <div class="step-badge sb-ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:8px;text-align:left;">Get Your Analysis</h3>
+            <p style="text-align:left;">Our evaluation engine checks your profile across ten important professional categories.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="card">
+            <span class="step-num">03</span>
+            <div class="step-badge sb-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:8px;text-align:left;">Improve Your Score</h3>
+            <p style="text-align:left;">Review your score, understand your weaknesses, and follow recommendations to improve your profile.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Profile Scoring Section -->
+  <section class="section-soft">
+    <div class="container center">
+      <h2 class="h2">Every Detail Matters.<br /><span class="grad-text">Every Point Counts.</span></h2>
+      <p class="lead">Your final score is calculated based on profile completeness, content quality, and professional presentation.</p>
+
+      <div class="scoring-grid">
+        <div class="card score-summary">
+          <span class="eyebrow">Sample Score Breakdown</span>
+          <div class="ring">
+            <svg viewBox="0 0 150 150" width="180" height="180" style="width:180px;height:180px;">
+              <circle cx="75" cy="75" r="62" fill="none" stroke="#e8edf7" stroke-width="12"/>
+              <circle cx="75" cy="75" r="62" fill="none" stroke="url(#g2)" stroke-width="12" stroke-linecap="round" stroke-dasharray="389.56" stroke-dashoffset="70" transform="rotate(-90 75 75)"/>
+              <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4169e1"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+            </svg>
+            <div class="ring-center"><div class="num">82</div><div class="of">/100</div></div>
+          </div>
+          <span class="pill-green">Status: Very Good</span>
+          <p>Weighted across 10 core LinkedIn sections totaling 100 possible points.</p>
+        </div>
+
+        <div class="card" style="padding:24px;">
+          <div class="cat-grid">
+            <div class="cat"><div class="cat-top">Profile Photo <span>9 / 10</span></div><div class="bar"><i style="width:90%;background:#4169e1"></i></div></div>
+            <div class="cat"><div class="cat-top">Headline <span>9 / 10</span></div><div class="bar"><i style="width:90%;background:#4169e1"></i></div></div>
+            <div class="cat"><div class="cat-top">About Section <span>10 / 15</span></div><div class="bar"><i style="width:67%;background:#8b5cf6"></i></div></div>
+            <div class="cat"><div class="cat-top">Education <span>10 / 10</span></div><div class="bar"><i style="width:100%;background:#16a34a"></i></div></div>
+            <div class="cat"><div class="cat-top">Experience <span>12 / 15</span></div><div class="bar"><i style="width:80%;background:#4169e1"></i></div></div>
+            <div class="cat"><div class="cat-top">Projects <span>14 / 15</span></div><div class="bar"><i style="width:93%;background:#16a34a"></i></div></div>
+            <div class="cat"><div class="cat-top">Skills <span>9 / 10</span></div><div class="bar"><i style="width:90%;background:#4169e1"></i></div></div>
+            <div class="cat"><div class="cat-top">Certifications <span>3 / 5</span></div><div class="bar"><i style="width:60%;background:#f59e0b"></i></div></div>
+            <div class="cat"><div class="cat-top">Achievements <span>3 / 5</span></div><div class="bar"><i style="width:60%;background:#f59e0b"></i></div></div>
+            <div class="cat"><div class="cat-top">Featured Section <span>3 / 5</span></div><div class="bar"><i style="width:60%;background:#f59e0b"></i></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Sample Analysis Report Section -->
+  <section id="sample-report">
+    <div class="container center">
+      <h2 class="h2">See What Your Profile<br />Analysis Looks Like</h2>
+      <p class="lead">Sample Analysis Report for Alex Johnson, Computer Science Student | Python Developer</p>
+
+      <div class="report-wrap">
+        <div class="browser">
+          <div class="browser-bar">
+            <div class="dots"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#4ade80"></i></div>
+            <span class="title">ProfileIQ Report &middot; Alex Johnson (Sample Analysis)</span>
+            <span class="badge">Score: 82/100</span>
+          </div>
+          <div class="dash">
+            <div class="dash-panel" style="text-align:left;">
+              <h4>Overall Score</h4>
+              <div class="big-score">82<small>/100</small></div>
+              <span class="chip">Very Good</span>
+
+              <div style="margin-top:20px;">
+                <h4>Strengths</h4>
+                <div class="list-item"><span class="dot dot-green"></span>Good professional headline.</div>
+                <div class="list-item"><span class="dot dot-green"></span>Strong project presentation.</div>
+                <div class="list-item"><span class="dot dot-green"></span>Relevant technical skills.</div>
+              </div>
+              <div style="margin-top:18px;">
+                <h4>Areas to Improve</h4>
+                <div class="list-item"><span class="dot dot-amber"></span>Add more certifications.</div>
+                <div class="list-item"><span class="dot dot-amber"></span>Improve the About section.</div>
+                <div class="list-item"><span class="dot dot-amber"></span>Add more professional achievements.</div>
+              </div>
+            </div>
+
+            <div style="display:grid;gap:20px;">
+              <div class="dash-panel" style="text-align:left;">
+                <h4>Category-Wise Performance <span style="float:right;color:var(--muted);font-weight:600;">% of Max Score</span></h4>
+                <div class="bars">
+                  <div class="col"><i style="height:90%"></i><span>Photo</span></div>
+                  <div class="col"><i style="height:90%"></i><span>Head</span></div>
+                  <div class="col"><i style="height:67%"></i><span>About</span></div>
+                  <div class="col"><i style="height:100%"></i><span>Edu</span></div>
+                  <div class="col"><i style="height:80%"></i><span>Exp</span></div>
+                  <div class="col"><i style="height:93%"></i><span>Proj</span></div>
+                  <div class="col"><i style="height:90%"></i><span>Skill</span></div>
+                  <div class="col"><i style="height:60%"></i><span>Cert</span></div>
+                  <div class="col"><i style="height:60%"></i><span>Ach</span></div>
+                  <div class="col"><i style="height:60%"></i><span>Feat</span></div>
+                </div>
+              </div>
+              <div class="dash-panel" style="text-align:left;">
+                <h4>Actionable Recommendations <span style="float:right;color:var(--blue);font-weight:700;">Priority Actions</span></h4>
+                <div class="recs">
+                  <div class="rec"><b>1. Expand Your About Section (+5 pts potential)</b>Lead with your core Python &amp; backend focus, highlight 2 measurable project outcomes, and add a clear career goal.</div>
+                  <div class="rec"><b>2. Add Verified Certifications (+2 pts potential)</b>Include cloud, Python, or data structures certifications with credential IDs to boost recruiter trust.</div>
+                  <div class="rec"><b>3. Pin Top Projects to Featured (+2 pts potential)</b>Showcase live demos or GitHub repositories in your Featured section for immediate visual proof.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Benefits Section -->
+  <section class="section-soft">
+    <div class="container center">
+      <h2 class="h2">Why Your LinkedIn Profile Matters</h2>
+      <div class="grid-4" style="margin-top:56px;text-align:left;">
+        <div class="benefit">
+          <div class="icon-box ic-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+          <h3>Make a Strong First Impression</h3>
+          <p>Recruiters scan profiles in seconds. A sharp photo and clear headline immediately establish credibility.</p>
+        </div>
+        <div class="benefit">
+          <div class="icon-box ic-violet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>
+          <h3>Present Your Skills Professionally</h3>
+          <p>Structure your projects, internships, and technical competencies so hiring managers see your real impact.</p>
+        </div>
+        <div class="benefit">
+          <div class="icon-box ic-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></div>
+          <h3>Improve Your Job Search Readiness</h3>
+          <p>Whether preparing for campus placements or switching roles, ensure no missing section holds you back.</p>
+        </div>
+        <div class="benefit">
+          <div class="icon-box ic-amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div>
+          <h3>Build a Strong Professional Identity</h3>
+          <p>Stand out to clients, mentors, and recruiters with a cohesive, polished digital presence.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. FAQ Section -->
+  <section id="faq">
+    <div class="container center">
+      <h2 class="h2">Frequently Asked Questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>What is ProfileIQ?</summary>
+          <p>ProfileIQ is an intelligent LinkedIn profile evaluation platform that scores your profile out of 100, highlights your strengths, detects missing sections, and gives practical recommendations to improve your career visibility.</p>
+        </details>
+        <details>
+          <summary>How is my LinkedIn profile score calculated?</summary>
+          <p>Your final score is calculated based on profile completeness, content quality, and professional presentation across 10 core LinkedIn sections totaling 100 points.</p>
+        </details>
+        <details>
+          <summary>Can I analyse my profile using screenshots?</summary>
+          <p>Yes. You can upload screenshots of your profile, submit your profile URL, or manually provide your profile information.</p>
+        </details>
+        <details>
+          <summary>Do I need to share my LinkedIn password?</summary>
+          <p>No. ProfileIQ never requires your LinkedIn password. Use a profile URL, screenshots, or manually entered information instead.</p>
+        </details>
+        <details>
+          <summary>Can I improve my score?</summary>
+          <p>Yes. Each report includes priority actions with estimated point gains, so you know exactly which changes will raise your score.</p>
+        </details>
+        <details>
+          <summary>Is the score an official LinkedIn rating?</summary>
+          <p>No. The score is an independent evaluation by ProfileIQ and is not an official rating from LinkedIn.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Final CTA Section -->
+  <section class="cta-dark" id="lead-form">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="container">
+      <h2 class="h2">Your Next Opportunity<br />Starts With a Strong Profile.</h2>
+      <p class="lead" style="margin:16px auto 0;">Discover your LinkedIn profile score and find out what you can improve today.</p>
+
+      <div class="lead-form" style="margin-top:40px;color:var(--ink);">
+        <h3>Start Your Free Audit</h3>
+        <p>Enter your details to get started.</p>
+
+        <form id="leadForm" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" placeholder="Your full name" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number" autocomplete="tel" required />
+          </div>
+          <button type="submit" class="btn btn-primary" id="submitBtn">Analyze My Profile &rarr;</button>
+        </form>
+
+        <div id="formMsg" class="form-msg" role="status"></div>
+        <p class="fine">No complicated setup. Get actionable insights in minutes.</p>
+      </div>
+
+      <div class="cta-score">
+        <div class="ring">
+          <svg viewBox="0 0 150 150" width="72" height="72" style="width:72px;height:72px;">
+            <circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="14"/>
+            <circle cx="75" cy="75" r="62" fill="none" stroke="#8b5cf6" stroke-width="14" stroke-linecap="round" stroke-dasharray="389.56" stroke-dashoffset="70" transform="rotate(-90 75 75)"/>
+          </svg>
+          <div class="ring-center"><div class="num">82/100</div></div>
+        </div>
+        <div>
+          <b>Sample Score</b>
+          <span>Very Good</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <a href="#top" class="logo">
+          <span class="logo-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </span>
+          ProfileIQ
+        </a>
+        <p class="about">Helping professionals understand and improve their LinkedIn presence.</p>
+      </div>
+      <div>
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="#top">Home</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#sample-report">Sample Report</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms &amp; Conditions</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2026 ProfileIQ. All rights reserved.</span>
+      <span>Your LinkedIn Profile. Your Professional Score.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Apps Script web app URL (deployed)
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNe6IWnzLZJe2XtCzQ2N8dtBuTJKpurr_LAUFM7lq7eAdpT4C3r4Oa2d-7oaYg2yZiWw/exec";
+  // Cashfree payment page for the audit
+  const PAYMENT_URL = "https://payments.cashfree.com/forms/getaudit";
+
+  const form = document.getElementById("leadForm");
+  const btn = document.getElementById("submitBtn");
+  const msg = document.getElementById("formMsg");
+
+  function showSuccess() {
+    btn.disabled = false;
+    btn.textContent = "Analyze My Profile \u2192";
+    msg.className = "form-msg ok";
+    msg.innerHTML = 'Thanks! Your details are saved. <a href="' + PAYMENT_URL + '" target="_blank" rel="noopener">Continue to complete your audit &rarr;</a>';
+    form.reset();
+  }
+
+  function showError() {
+    btn.disabled = false;
+    btn.textContent = "Analyze My Profile \u2192";
+    msg.className = "form-msg err";
+    msg.textContent = "Something went wrong. Please check your details and try again.";
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    msg.className = "form-msg";
+    msg.textContent = "";
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+
+    if (!name || !email || !phone) {
+      msg.className = "form-msg err";
+      msg.textContent = "Please fill in name, email and phone.";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+
+    const url = SCRIPT_URL + "?" + new URLSearchParams({ name: name, email: email, phone: phone });
+
+    fetch(url, { method: "GET", mode: "no-cors" })
+      .then(() => showSuccess())
+      .catch(() => showError());
+  });
+</script>
+
+</body>
+</html>
